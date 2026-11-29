@@ -1,20 +1,28 @@
 Progress and idea so far
-**Firefly**:Alternately damage and boost, or heal and burn target. code done, no tested yet
+**Done**
+**Firefly**:Alternately damage and boost, or heal and burn target. 
+Thank for WitheredPlate's help
 **Hornet**: halfed hp and double damage, spawn a beta Hornet on kill or destory building. code almost doune, dont know if onkill effect include destory building.
-**Leaper**: have aligned dodge, if side or behind had a vek attack change to attack two oblique tiles (like mantis). no web i guess? writing code
-**Scorpion**: back sting, web target ,  set a artillery a tile behind from and shot to in front of the scorpion, damage tile behind instead if blocked.
-**Scarab**: for now would stick to the old idea(freeaim) untill i have a better one
+**Leaper**: have aligned dodge, if side or behind had a vek attack change to attack two oblique tiles (like mantis).
+**Scorpion**: back sting, web target ,  set a artillery a tile behind from and shot to in front of the scorpion, cancel attack if both tiles blocked.
 **Beetle**: effect based on Charge distant ,0/1 damage at pointblank, 2/3 damage and push at 2 tile, 4/5 damage, push and explosion at 3 tile.
-**Blobber**: set a bomb on vek or mech
-**Burrower**: no idea
+**Starfish**: flee to  opposite tile when adjacent tile be damaged.Really thank for Metalocif helping for the code.
+
+**Writeing code**
+**Scarab**: would stick to the old idea(freeaim) because some reason i dont know how to explain in english.
 **Centipede**: airbuster, projectile would check every empty tile, if it had building or unit on the side then explode. direct hit only damage one tile.
 **Crab**: crossfire, one artillery tile and one projectile tile damage at the same time, have to think how to write the code
-**Digger**: no idea yet, the old one effect too many tiles so i abandoned.
 **Bouncer**: if side or behind had a vek attack change to attack two oblique tiles (like mantis) with push, still push itself.
 **Gastropod**: had 3/5HP, instant kill any unit that had equal or lower hp.
 **Mosquito**: heatseeker, attack cause fire, ai would aim for burning unit(even vek) if possible
-**Moth**: no idea
-**Plasmodia**: set a spore on vek or mech.
-**Starfish**: flee to  opposite tile when adjacent tile be damaged.
 **Tumblebug**: 3/5 damage, deploy normal rock, cause explode on kill
+
+**Had some serious technique problem i don't know how to fix yet**
+**Plasmodia**: set a spore on vek or mech. 
+**Blobber**: set a bomb on vek or mech. need to find a way to lock on p2 even it move.
+
+**No idea**
+**Burrower**: no idea, are think using Metalocif's idea though
+**Moth**: no idea
 **Spider**:no idea
+**Digger**: no idea yet, the old one effect too many tiles so i abandoned.
