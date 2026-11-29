@@ -90,7 +90,7 @@ modApi:appendAsset("img/portraits/enemy/BetaTotem2.png", resourcePath.."img/port
 --AddPawn
 
 BetaBurnbug1 = Pawn:new{
-	Name = "Burnbug of Devour",
+	Name = "Gastropod of Devour",
 	Health = 3,
 	MoveSpeed = 3,
 	Image = "Betaburnbug",
@@ -106,7 +106,7 @@ BetaBurnbug1 = Pawn:new{
 AddPawn("BetaBurnbug1")
 
 BetaBurnbug2 = Pawn:new{
-	Name = "Beta Burnbug",
+	Name = "Beta Gastropod",
 	Health = 5,
 	MoveSpeed = 3,
 	Image = "Betaburnbug",
@@ -186,9 +186,9 @@ BetaLeaper2 = Pawn:new{
 AddPawn("BetaLeaper2")
 
 BetaScarab1 = Pawn:new{
-	Name = "Scarab of ",
+	Name = "Scarab of Loose Cannon",
 	Health = 2,
-	MoveSpeed = 2,
+	MoveSpeed = 4,
 	Image = "Betascarab",
 	ImageOffset = 0,
 	Ranged = 1,
@@ -204,7 +204,7 @@ AddPawn("BetaScarab1")
 BetaScarab2 = Pawn:new{
 	Name = "Beta Scarab",
 	Health = 4,
-	MoveSpeed = 2,
+	MoveSpeed = 4,
 	Image = "Betascarab",
 	ImageOffset = 1,
 	Ranged = 1,
@@ -310,7 +310,7 @@ BetaCentipede2 = Pawn:new{
 AddPawn("BetaCentipede2")
 
 BetaBouncer1 = Pawn:new{
-	Name = "Bouncer of Pliers",
+	Name = "Bouncer of V",
 	Health = 2,
 	MoveSpeed = 3,
 	Image = "Betabouncer",
@@ -632,7 +632,7 @@ AddPawn("BetaBeetle2")
 BetaStarfish1 = Pawn:new{
 	Name = "Starfish of Flee",
 	Health = 2,
-	MoveSpeed = 3,
+	MoveSpeed = 2,
 	Image = "Betastarfish",
 	ImageOffset = 0,
 	Ranged = 1,
@@ -648,7 +648,7 @@ AddPawn("BetaStarfish1")
 BetaStarfish2 = Pawn:new{
 	Name = "Beta Starfish",
 	Health = 4,
-	MoveSpeed = 3,
+	MoveSpeed = 2,
 	Image = "Betastarfish",
 	ImageOffset = 1,
 	Ranged = 1,

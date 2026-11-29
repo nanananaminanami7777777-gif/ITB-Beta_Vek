@@ -288,7 +288,7 @@ function BetaScorpionAtk1:GetSkillEffect(p1, p2)
 	
 
 	if Board:IsPawnSpace(p3) then
-		if	not Board:IsPawnSpace(p2) then 
+		if	not Board:IsBlocked(p2) then 
 				-- actual leap via script to hide preview.
 				ret:AddQueuedScript(string.format([[
 					local leap = PointList();
@@ -314,7 +314,7 @@ function BetaScorpionAtk1:GetTargetScore(p1,p2)
 	local ret = 0
 	if Board:GetTerrain(p2) == TERRAIN_BUILDING then ret = ret + 5 end
 	if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_PLAYER then
-		if Board:GetPawn(target):IsFrozen() then 
+		if Board:GetPawn(p2):IsFrozen() then 
 				ret = ret - 5 
 		else
 				ret = ret + 5
@@ -323,7 +323,7 @@ function BetaScorpionAtk1:GetTargetScore(p1,p2)
 		if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_ENEMY then
 			if Board:GetPawn(p2):IsFrozen() then
 				ret = ret + 5
-			elseif Board:GetPawn(p2):GetId() < userId then
+			else
 				ret = ret - 5
 			end
 		end
@@ -439,162 +439,6 @@ BetaBeetleAtk2 = BetaBeetleAtk1:new{
 
 BetaBeetleAtkB = BetaBeetleAtk2:new{Damage = 5, Class = "Enemy", Name = "Cataclysmic Pincers"}
 
---Plasmodia
-----------------------
-BetaShamanAtk1a = Skill:new{ 
-	Name = "Parasitic Spores",
-	Description = "Launch a short-lived Beta Spore on target.",
-	MyPawn = "BetaTotem1", 
-	Damage = 1,
-	PathSize = 1,
-	Class = "Enemy",	
-	MyArtillery =  "advanced/effects/shotup_totem1.png",
-	ImpactSound = "/enemy/shaman_1/attack_impact",
-	LaunchSound = "/enemy/shaman_1/attack_launch",
-	Explosion = "",
-	DualSpawn = false,
-	TipImage = {
-		CustomPawn = "BetaShaman1",
-		Unit = Point(3,3),
-		Target = Point(3,1),
-		Second_Origin = Point(3,1),
-		Second_Target = Point(1,1),
-		Enemy = Point(1,1),
-		Enemy2 = Point(3,1),
-	}
-}  
-
-function BetaShamanAtk1a:GetTargetArea(p)
-    local ret = PointList()
-    for i = DIR_START, DIR_END do
-        for j = 2, 8 do
-			local target = p+DIR_VECTORS[i]*j
-            if Board:IsValid(target) and Board:GetPawn(target) then ret:push_back(target) end
-        end
-    end
-    return ret
-end
-
-function BetaShamanAtk1a:GetTargetScore(p1, p2)
-	local ret = 0
-	local direction = GetDirection(p2 - p1)
-	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE) 
-	if Board:IsPawnSpace(target) then
-		ret = ret + 5
-	elseif Board:GetTerrain(target) == TERRAIN_BUILDING	then 
-		ret = ret - 5
-	end		
-	return ret	
-end
-
-function BetaShamanAtk1a:GetSkillEffect(p1, p2)
-    local user = Board:GetPawn(p1)
-    local bestScore = -100
-    local bestLoc
-	local p2a = (Board:GetPawn(p2):GetSpace() or 0)
-	if not  p2a == 0 then
-    	for _, p3 in ipairs(extract_table(_G[user:GetWeaponType(2)]:GetTargetArea(p1, p2a))) do
-        	local score = _G[user:GetWeaponType(2)]:GetTargetScore(p1, p2a, p3)
-        	if score > bestScore then bestScore = score bestLoc = p3 end
-    	end
-		return _G[user:GetWeaponType(2)]:GetSkillEffect(p1, p2a, bestLoc)
-	end
-end
-
-BetaShamanAtk1b = Skill:new{ 
-	Damage = 1,
-	PathSize = 1,
-	HitExplosion = "ExploFirefly1",
-	LaunchSound = "/enemy/totem_1/attack",
-	Projectile = "effects/shot_firefly1",
-	MyArtillery =  "advanced/effects/shotup_totem1.png",
-	ImpactSound = "/enemy/shaman_1/attack_impact",
-	LaunchSound = "/enemy/shaman_1/attack_launch",
-	Explosion = "",
-	TipImage = {
-	}
-}  
-
-function BetaShamanAtk1b:GetTargetArea(p1, p2)
-    local ret = PointList()
-    for i = DIR_START, DIR_END do
-			local target = GetProjectileEnd(p2 ,p2 + DIR_VECTORS[i],PATH_PROJECTILE)         
-			ret:push_back(target) 
-    end
-    return ret
-end
-
-function BetaShamanAtk1b:GetTargetScore(p1, p2, p3)
-	local ret = 0
-	local direction = GetDirection(p3 - p2)
-	local target = GetProjectileEnd(p2,p3,PATH_PROJECTILE) 
-	if Board:IsPawnSpace(target) then
-		if Board:GetPawn(target):GetTeam() == TEAM_PLAYER then
-			ret = ret + 5
-		end
-	elseif Board:GetTerrain(target) == TERRAIN_BUILDING	then 
-		ret = ret + 10
-	end		
-	return ret	
-end
-
-function BetaShamanAtk1b:GetSkillEffect(p1, p2, p3)
-	--local user = Board:GetPawn(p1)
-	local ret = SkillEffect()
-	--local lock = Board:GetPawn(p2) 
-	local dir = GetDirection(p3 - p2)
-	local target = GetProjectileEnd(p2,p3,PATH_PROJECTILE)
-	local damage = SpaceDamage(target, self.Damage, dir)	
-	SkillEffect["New_AddQueuedProjectile"] = function(self, origin, damage, graphics, delay) -- add our own queued artillery that can start from anywhere
-    	local fx = SkillEffect()
-    	fx["AddProjectile"](fx, origin, damage, graphics, delay)
-    	self.q_effect:AppendAll(fx.effect)
-	end
-	damage.sAnimation = self.Explosion
-	local damage2 = SpaceDamage(p2)
-	ret:AddArtillery(damage2, self.MyArtillery)
-	ret:New_AddQueuedProjectile(p2, damage, self.Projectile, 0.75)
-	--user:GetWeaponType(1)
-	return ret	
-end
-
-----------|||------------
-
-BetaShamanAtk2a = BetaShamanAtk1a:new{ 
-	Name = "Parasitic Spores",
-	Description = "Launch a short-lived Beta Spore on target.",
-	MyPawn = "BetaTotem2", 
-	Damage = 3,
-	Class = "Enemy",	
-	MyArtillery =  "advanced/effects/shotup_totem2.png",
-	ImpactSound = "/enemy/shaman_2/attack_impact",
-	LaunchSound = "/enemy/shaman_2/attack_launch",
-	Explosion = "",
-	DualSpawn = false,
-	TipImage = {
-		CustomPawn = "BetaShaman2",
-		Unit = Point(3,3),
-		Target = Point(3,1),
-		Second_Origin = Point(3,1),
-		Second_Target = Point(1,1),
-		Enemy = Point(1,1),
-		Enemy2 = Point(3,1),
-	}
-}  
-
-BetaShamanAtk2b = BetaShamanAtk1b:new{ 
-	Damage = 3,
-	HitExplosion = "ExploFirefly2",
-	LaunchSound = "/enemy/totem_2/attack",
-	Projectile = "effects/shot_firefly2",
-	TipImage = {
-	}
-}  
-
-BetaShamanAtkBa = BetaShamanAtk2a:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
-
-BetaShamanAtkBb = BetaShamanAtk2b:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
-
 --Scarab
 ----------------------
 BetaScarabAtk1 = LineArtillery:new{   
@@ -636,7 +480,7 @@ function BetaScarabAtk1:GetTargetScore(p1 , p2)
 	local ret = 0
 	if Board:GetTerrain(p2) == TERRAIN_BUILDING then ret = ret + 5 end
 	if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_PLAYER then
-		if Board:GetPawn(target):IsFrozen() then 
+		if Board:GetPawn(p2):IsFrozen() then 
 				ret = ret - 5 
 		else
 				ret = ret + 5
@@ -970,3 +814,250 @@ BetaBouncerAtk2_StarfishAtk = BetaBouncerAtk1_StarfishAtk:new{
 }
 
 BetaBouncerAtkB = BetaBouncerAtk2_StarfishAtk:new{Damage=4, Class = "Enemy",Name = "Shattering Horns", Description = "Deal 4 damage to the target and pushes it, then pushes itself into the target's tile.",}
+
+--Gastropod
+----------------------
+
+BetaBurnbugAtk1 = Skill:new{
+	Damage = DAMAGE_DEATH,
+	Class = "Enemy",
+	Name = "Devouring Proboscis",
+	Description = "Grapple for Deadly damage against lower health units, pulling the Vek towards objects or units to the Vek.",
+	LaunchSound = "/enemy/burnbug_1/attack_launch",
+	PullSound = "/enemy/burnbug_1/attack_pull",
+	PathSize = 8,
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,0),
+		Target = Point(2,1),
+		Mountain = Point(2,4),
+		CustomPawn = "BetaBurnbug1",
+	}
+}
+
+function BetaBurnbugAtk1:GetSkillEffect(p1,p2)
+	local ret = SkillEffect()
+	local direction = GetDirection(p2 - p1)	
+	local target = p1 + DIR_VECTORS[direction]
+	local kill = self.Damage
+	
+	while not Board:IsBlocked(target, PATH_PROJECTILE) and Board:IsValid(target) do
+		target = target + DIR_VECTORS[direction]
+	end
+	
+	local valid = true
+	
+	if not Board:IsValid(target) then
+		valid = false
+		target = target - DIR_VECTORS[direction]
+	end
+	
+	local damage = SpaceDamage(target)
+	damage.bHidePath = true
+	ret:AddQueuedProjectile(damage,"effects/shot_grapple")
+	
+	--killing time
+	if Board:GetPawn(target) and Board:GetPawn(p1) then
+		if (Board:GetPawn(p1):GetHealth()) > (Board:GetPawn(target):GetHealth()) then
+			kill = DAMAGE_DEATH
+		else
+			kill = DAMAGE_ZERO
+		end	
+	end
+
+	damage = SpaceDamage(target, kill)
+	damage.sSound = self.PullSound
+	ret:AddQueuedDamage(damage)
+	
+	--ret:AddDelay(0.1)
+	
+	if not valid or (Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding()) then	-- If it's a pawn
+		ret:AddQueuedCharge(Board:GetSimplePath(target, p1 + DIR_VECTORS[direction]), FULL_DELAY)
+	elseif Board:IsBlocked(target, PATH_GROUND) then     --If it's an obstruction
+		ret:AddQueuedCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), FULL_DELAY)	
+	end
+		
+	--[[
+	damage = SpaceDamage(p1 + DIR_VECTORS[direction], 0)
+	damage.iFire = 1
+	ret:AddDamage(damage)
+]]
+	return ret
+end
+
+----------|||------------
+
+BetaBurnbugAtk2 = BetaBurnbugAtk1:new{
+	Damage = DAMAGE_DEATH,
+	Class = "Enemy",
+	Name = "Gluttony Proboscis",
+	Description = "Grapple for Deadly damage against lower health units, pulling the Vek towards objects or units to the Vek.",
+	LaunchSound = "/enemy/burnbug_1/attack_launch",
+	PullSound = "/enemy/burnbug_1/attack_pull",
+	PathSize = 8,
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,0),
+		Target = Point(2,1),
+		Mountain = Point(2,4),
+		CustomPawn = "BetaBurnbug2",
+	}
+}
+
+BetaBurnbugAtkB = BetaBurnbugAtk2:new{Damage = 0,Class = "Enemy",Name = "Thrashing Proboscis"}
+
+--Plasmodia
+----------------------
+BetaShamanAtk1a = Skill:new{ 
+	Name = "Parasitic Spores",
+	Description = "Launch a short-lived Beta Spore on target.",
+	MyPawn = "BetaTotem1", 
+	Damage = 1,
+	PathSize = 1,
+	Class = "Enemy",	
+	MyArtillery =  "advanced/effects/shotup_totem1.png",
+	ImpactSound = "/enemy/shaman_1/attack_impact",
+	LaunchSound = "/enemy/shaman_1/attack_launch",
+	Explosion = "",
+	DualSpawn = false,
+	TipImage = {
+		CustomPawn = "BetaShaman1",
+		Unit = Point(3,3),
+		Target = Point(3,1),
+		Second_Origin = Point(3,1),
+		Second_Target = Point(1,1),
+		Enemy = Point(1,1),
+		Enemy2 = Point(3,1),
+	}
+}  
+
+function BetaShamanAtk1a:GetTargetArea(p)
+    local ret = PointList()
+    for i = DIR_START, DIR_END do
+        for j = 2, 8 do
+			local target = p+DIR_VECTORS[i]*j
+            if Board:IsValid(target) and Board:GetPawn(target) then ret:push_back(target) end
+        end
+    end
+    return ret
+end
+
+function BetaShamanAtk1a:GetTargetScore(p1, p2)
+	local ret = 0
+	local direction = GetDirection(p2 - p1)
+	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE) 
+	if Board:IsPawnSpace(target) then
+		ret = ret + 5
+	elseif Board:GetTerrain(target) == TERRAIN_BUILDING	then 
+		ret = ret - 5
+	end		
+	return ret	
+end
+
+function BetaShamanAtk1a:GetSkillEffect(p1, p2)
+    local user = Board:GetPawn(p1)
+    local bestScore = -100
+    local bestLoc
+	local p2a = (Board:GetPawn(p2):GetSpace() or 0)
+	if not  p2a == 0 then
+    	for _, p3 in ipairs(extract_table(_G[user:GetWeaponType(2)]:GetTargetArea(p1, p2a))) do
+        	local score = _G[user:GetWeaponType(2)]:GetTargetScore(p1, p2a, p3)
+        	if score > bestScore then bestScore = score bestLoc = p3 end
+    	end
+		return _G[user:GetWeaponType(2)]:GetSkillEffect(p1, p2a, bestLoc)
+	end
+end
+
+BetaShamanAtk1b = Skill:new{ 
+	Damage = 1,
+	PathSize = 1,
+	HitExplosion = "ExploFirefly1",
+	LaunchSound = "/enemy/totem_1/attack",
+	Projectile = "effects/shot_firefly1",
+	MyArtillery =  "advanced/effects/shotup_totem1.png",
+	ImpactSound = "/enemy/shaman_1/attack_impact",
+	LaunchSound = "/enemy/shaman_1/attack_launch",
+	Explosion = "",
+	TipImage = {
+	}
+}  
+
+function BetaShamanAtk1b:GetTargetArea(p1, p2)
+    local ret = PointList()
+    for i = DIR_START, DIR_END do
+			local target = GetProjectileEnd(p2 ,p2 + DIR_VECTORS[i],PATH_PROJECTILE)         
+			ret:push_back(target) 
+    end
+    return ret
+end
+
+function BetaShamanAtk1b:GetTargetScore(p1, p2, p3)
+	local ret = 0
+	local direction = GetDirection(p3 - p2)
+	local target = GetProjectileEnd(p2,p3,PATH_PROJECTILE) 
+	if Board:IsPawnSpace(target) then
+		if Board:GetPawn(target):GetTeam() == TEAM_PLAYER then
+			ret = ret + 5
+		end
+	elseif Board:GetTerrain(target) == TERRAIN_BUILDING	then 
+		ret = ret + 10
+	end		
+	return ret	
+end
+
+function BetaShamanAtk1b:GetSkillEffect(p1, p2, p3)
+	--local user = Board:GetPawn(p1)
+	local ret = SkillEffect()
+	--local lock = Board:GetPawn(p2) 
+	local dir = GetDirection(p3 - p2)
+	local target = GetProjectileEnd(p2,p3,PATH_PROJECTILE)
+	local damage = SpaceDamage(target, self.Damage, dir)	
+	SkillEffect["New_AddQueuedProjectile"] = function(self, origin, damage, graphics, delay) -- add our own queued artillery that can start from anywhere
+    	local fx = SkillEffect()
+    	fx["AddProjectile"](fx, origin, damage, graphics, delay)
+    	self.q_effect:AppendAll(fx.effect)
+	end
+	damage.sAnimation = self.Explosion
+	local damage2 = SpaceDamage(p2)
+	ret:AddArtillery(damage2, self.MyArtillery)
+	ret:New_AddQueuedProjectile(p2, damage, self.Projectile, 0.75)
+	--user:GetWeaponType(1)
+	return ret	
+end
+
+----------|||------------
+
+BetaShamanAtk2a = BetaShamanAtk1a:new{ 
+	Name = "Parasitic Spores",
+	Description = "Launch a short-lived Beta Spore on target.",
+	MyPawn = "BetaTotem2", 
+	Damage = 3,
+	Class = "Enemy",	
+	MyArtillery =  "advanced/effects/shotup_totem2.png",
+	ImpactSound = "/enemy/shaman_2/attack_impact",
+	LaunchSound = "/enemy/shaman_2/attack_launch",
+	Explosion = "",
+	DualSpawn = false,
+	TipImage = {
+		CustomPawn = "BetaShaman2",
+		Unit = Point(3,3),
+		Target = Point(3,1),
+		Second_Origin = Point(3,1),
+		Second_Target = Point(1,1),
+		Enemy = Point(1,1),
+		Enemy2 = Point(3,1),
+	}
+}  
+
+BetaShamanAtk2b = BetaShamanAtk1b:new{ 
+	Damage = 3,
+	HitExplosion = "ExploFirefly2",
+	LaunchSound = "/enemy/totem_2/attack",
+	Projectile = "effects/shot_firefly2",
+	TipImage = {
+	}
+}  
+
+BetaShamanAtkBa = BetaShamanAtk2a:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
+
+BetaShamanAtkBb = BetaShamanAtk2b:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
