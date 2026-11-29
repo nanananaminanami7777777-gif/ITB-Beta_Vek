@@ -281,7 +281,7 @@ AddPawn("BetaDigger2")
 
 BetaCentipede1 = Pawn:new{
 	Name = "Centipede of Airburst",
-	Health = 3,
+	Health = 2,
 	MoveSpeed = 3,
 	Image = "Betacentipede",
 	ImageOffset = 0,
@@ -296,7 +296,7 @@ AddPawn("BetaCentipede1")
 
 BetaCentipede2 = Pawn:new{
 	Name = "Beta Centipede",
-	Health = 5,
+	Health = 4,
 	MoveSpeed = 3,
 	Image = "Betacentipede",
 	ImageOffset = 1,
@@ -315,7 +315,7 @@ BetaBouncer1 = Pawn:new{
 	MoveSpeed = 3,
 	Image = "Betabouncer",
 	ImageOffset = 0,
-	SkillList = { "BetaBouncerAtk1" },
+	SkillList = { "BetaBouncerAtk1_StarfishAtk" },
 	SoundLocation = "/enemy/bouncer/",
 	Portrait = "enemy/BetaBouncer2",
 	DefaultTeam = TEAM_ENEMY,
@@ -330,7 +330,7 @@ BetaBouncer2 = Pawn:new{
 	MoveSpeed = 3,
 	Image = "Betabouncer",
 	ImageOffset = 1,
-	SkillList = { "BetaBouncerAtk2" },
+	SkillList = { "BetaBouncerAtk2_StarfishAtk" },
 	SoundLocation = "/enemy/bouncer/",
 	Portrait = "enemy/BetaBouncer2",
 	DefaultTeam = TEAM_ENEMY,
@@ -567,7 +567,7 @@ AddPawn("BetaTotem2")
 
 BetaCrab1 = Pawn:new{
 	Name = "Crab of Crossfire",
-	Health = 3,
+	Health = 2,
 	MoveSpeed = 3,
 	Image = "Betacrab",
 	ImageOffset = 0,
@@ -583,7 +583,7 @@ AddPawn("BetaCrab1")
 
 BetaCrab2 = Pawn:new{
 	Name = "Beta Crab",
-	Health = 5,
+	Health = 4,
 	MoveSpeed = 3,
 	Image = "Betacrab",
 	ImageOffset = 1,

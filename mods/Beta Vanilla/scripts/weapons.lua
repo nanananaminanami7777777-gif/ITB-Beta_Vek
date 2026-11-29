@@ -51,28 +51,27 @@ function BetaFireflyAtk1:GetTargetScore(p1,p2)
 	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE) 
 	local distance = (p1:Manhattan(target))%2
 	local ret = 0
-		if 	Board:IsPawnSpace(target)	then--check if unit
-			if  distance == 1 then	--odd for damage
-				if Board:GetPawn(target):GetTeam() == TEAM_PLAYER	then 
-					ret = ret + 5 
-				else
-					ret = ret - 5
-				end
-			else	--even for heal
-				if Board:GetPawn(target):GetTeam() == TEAM_ENEMY and Board:GetPawn(target):IsQueued() then 
-					ret = ret + 5
-				else
-					ret = ret - 5	
-				end
+	if Board:GetTerrain(target) == TERRAIN_BUILDING	then	
+		if  distance == 1 then		
+			ret = ret + 5
+		end
+	end
+	if 	Board:IsPawnSpace(target)	then--check if unit
+		if  distance == 1 then	--odd for damage
+			if Board:GetPawn(target):GetTeam() == TEAM_PLAYER	then 
+				ret = ret + 5 
+			else
+				ret = ret - 5
 			end
-		else
-			if Board:GetTerrain(target) == TERRAIN_BUILDING	then	
-				if  distance == 1 then		
-					ret = ret + 5
-				end
+		else	--even for heal
+			if Board:GetPawn(target):GetTeam() == TEAM_ENEMY and Board:GetPawn(target):IsQueued() then 
+				ret = ret + 5
+			else
+				ret = ret - 5	
 			end
 		end
-	return ret
+	end
+    return ret
 end
 
 
@@ -313,16 +312,22 @@ end
 
 function BetaScorpionAtk1:GetTargetScore(p1,p2)
 	local ret = 0
-	local direction = GetDirection(p2 - p1)
-	local behind = p1 + DIR_VECTORS[(direction + 2)% 4]
-	if Board:IsPawnSpace(p2) then
-		if Board:GetPawn(p2):GetTeam() == TEAM_PLAYER	then
-			ret = ret + 5
+	if Board:GetTerrain(p2) == TERRAIN_BUILDING then ret = ret + 5 end
+	if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_PLAYER then
+		if Board:GetPawn(target):IsFrozen() then 
+				ret = ret - 5 
+		else
+				ret = ret + 5
+			end 
+		end 
+		if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_ENEMY then
+			if Board:GetPawn(p2):IsFrozen() then
+				ret = ret + 5
+			elseif Board:GetPawn(p2):GetId() < userId then
+				ret = ret - 5
+			end
 		end
-	elseif Board:GetTerrain(p2) == TERRAIN_BUILDING	then 
-		ret = ret + 5
-	end		
-	return ret	
+    return ret
 end
 
 ----------|||------------
@@ -589,3 +594,379 @@ BetaShamanAtk2b = BetaShamanAtk1b:new{
 BetaShamanAtkBa = BetaShamanAtk2a:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
 
 BetaShamanAtkBb = BetaShamanAtk2b:new{DualSpawn = true, Class = "Enemy", Name = "Resurrecting Spores"}
+
+--Scarab
+----------------------
+BetaScarabAtk1 = LineArtillery:new{   
+	ArtillerySize = 2,
+	Name = "Loose Glands",
+	Description = "Lob an artillery shot at a single target for 1 damage.",
+	Explosion = "ExploArt1",
+	Damage = 1,
+	Class = "Enemy",
+	Icon = "weapons/enemy_crab1.png",
+	ImpactSound = "/impact/generic/explosion",
+	Projectile = "effects/shotup_crab1.png",
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy = Point(3,5),
+		Building = Point(2,1),
+		Target = Point(3,5),
+		CustomPawn = "BetaScarab1"
+	}
+}
+
+function BetaScarabAtk1:GetTargetArea(p1, p2)
+    local ret = PointList()
+    for i = DIR_START, DIR_END do
+		local j = p1+DIR_VECTORS[i]*2
+        ret:push_back(j + DIR_VECTORS[(i-1)%4])
+		ret:push_back(j + DIR_VECTORS[(i+1)%4])
+    end
+    return ret
+end
+
+function BetaScarabAtk1:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	ret:AddQueuedArtillery(SpaceDamage(p2, self.Damage),self.Projectile, NO_DELAY)
+	return ret
+end
+
+function BetaScarabAtk1:GetTargetScore(p1 , p2)
+	local ret = 0
+	if Board:GetTerrain(p2) == TERRAIN_BUILDING then ret = ret + 5 end
+	if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_PLAYER then
+		if Board:GetPawn(target):IsFrozen() then 
+				ret = ret - 5 
+		else
+				ret = ret + 5
+			end 
+		end 
+		if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_ENEMY then
+			if Board:GetPawn(p2):IsFrozen() then
+				ret = ret + 5
+			else
+				ret = ret - 5
+			end
+		end
+    return ret
+end
+
+----------|||------------
+
+BetaScarabAtk2 = BetaScarabAtk1:new{   
+	Name = "Loose Glands",
+	Description = "Lob an artillery shot at a single target for 3 damage.",
+	Explosion = "ExploArt1",
+	Damage = 3,
+	Class = "Enemy",
+	Icon = "weapons/enemy_crab2.png",
+	ImpactSound = "/impact/generic/explosion",
+	Projectile = "effects/shotup_crab2.png",
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy = Point(3,5),
+		Building = Point(2,1),
+		Target = Point(3,5),
+		CustomPawn = "BetaScarab2"
+	}
+}
+
+BetaScarabAtkB = BetaScarabAtk2:new{Damage = 5,Class = "Enemy",Name = "Stuttering Glands"}
+
+--Centipede
+----------------------
+
+BetaCentipedeAtk1 = Skill:new{
+	Name = "Airbursting Vomit",
+	Description = "Launch a volatile mass of goo, dealing 1 damage and applying A.C.I.D. on nearby units.",
+	Damage = 1,
+	PathSize = 1,
+	Range = RANGE_PROJECTILE,
+	Class = "Enemy",
+	Icon = "weapons/enemy_firefly1.png",
+	Explosion = "ExploFirefly1",
+	ImpactSound = "/impact/dynamic/enemy_projectile",
+	Projectile = "effects/shot_firefly1",
+	TipImage = {
+		Unit = Point(2,3),
+		Enemy = Point(2,1),
+		Target = Point(2,2),
+		Acid = Point(3,3),
+		CustomPawn = "BetaCentipede1"
+	}
+}
+
+function BetaCentipedeAtk1:GetTargetScore(p1,p2)--Loose Cannon
+	local ret = 0
+	local effect = SkillEffect()
+	local direction = GetDirection(p2 - p1)
+    local target = p1 + DIR_VECTORS[direction]
+	local Airburst = false
+
+    while not Board:IsBlocked(target, PATH_PROJECTILE) do --airbrust check
+		if Board:GetPawn(target) or Board:GetTerrain(target) == TERRAIN_BUILDING then
+			break
+		end
+		for i = -1, 1, 2 do	
+			if Board:GetPawn(target + DIR_VECTORS[(direction+i)%4]) or Board:GetTerrain(target + DIR_VECTORS[(direction+i)%4]) == TERRAIN_BUILDING then
+				Airburst = true
+			end
+		end	
+		if Airburst then
+			break
+        else 
+			target = target + DIR_VECTORS[direction]
+		end
+    end
+
+    if not Board:IsValid(target) then	--for map edge
+        target = target - DIR_VECTORS[direction]
+		Airburst = false
+    end 
+
+	if Board:GetTerrain(target) == TERRAIN_BUILDING then ret = ret + 5 end
+	if Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_PLAYER then
+		if Board:GetPawn(target):IsFrozen() then 
+			ret = ret - 5 
+		else
+			ret = ret + 5
+		end 
+	end
+	if Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_ENEMY then
+		if Board:GetPawn(target):IsFrozen() then
+			ret = ret + 5
+		else
+			ret = ret - 5
+		end
+	end
+
+    return ret	
+end
+
+--function GetProjectileEnd(p1,p2,profile)
+--    profile = profile or PATH_PROJECTILE
+--    local direction = GetDirection(p2 - p1)
+--    local target = p1 + DIR_VECTORS[direction]
+--
+--    while not Board:IsBlocked(target, profile) do
+--        target = target + DIR_VECTORS[direction]
+--    end
+--
+--    if not Board:IsValid(target) then
+--        target = target - DIR_VECTORS[direction]
+--    end
+--    
+--    return target
+--end
+
+function BetaCentipedeAtk1:GetSkillEffect(p1,p2)--check every tiles that adjacent to empty tile, if it had pawn then explode.
+	local ret = SkillEffect()			
+	local direction = GetDirection(p2 - p1)
+    local target = p1 + DIR_VECTORS[direction]
+	local Airburst = false
+
+    while not Board:IsBlocked(target, PATH_PROJECTILE) do --airbrust check
+		if Board:GetPawn(target) or Board:GetTerrain(target) == TERRAIN_BUILDING then
+			break
+		end
+
+		for i = -1, 1, 2 do	
+			if Board:GetPawn(target + DIR_VECTORS[(direction+i)%4]) or Board:GetTerrain(target + DIR_VECTORS[(direction+i)%4]) == TERRAIN_BUILDING then
+				Airburst = true
+			end
+		end	
+		if Airburst then
+			break
+        else 
+			target = target + DIR_VECTORS[direction]
+		end
+    end
+
+    if not Board:IsValid(target) then	--for map edge
+        target = target - DIR_VECTORS[direction]
+		Airburst = false
+    end 
+		
+	local damage1 = SpaceDamage(target, self.Damage)
+	local damage2 = SpaceDamage(target + DIR_VECTORS[(direction + 1)% 4], self.Damage)
+	local damage3 = SpaceDamage(target + DIR_VECTORS[(direction - 1)% 4], self.Damage)
+	
+	damage1.iAcid = 1
+	damage2.iAcid = 1
+	damage3.iAcid = 1
+	
+	ret:AddQueuedProjectile(damage1,self.Projectile)
+	if Airburst then
+		ret:AddQueuedDamage(damage2)
+		ret:AddQueuedDamage(damage3)
+	end	
+	--ret.path = Board:GetSimplePath(p1, target)	
+	return ret
+end
+
+----------|||------------
+
+BetaCentipedeAtk2 = BetaCentipedeAtk1:new{
+	Name = "Airbursting Vomit",
+	Description = "Launch a volatile mass of goo, dealing 2 damage and applying A.C.I.D. on nearby units.",
+	Damage = 2,
+	PathSize = 1,
+	Range = RANGE_PROJECTILE,
+	Class = "Enemy",
+	Icon = "weapons/enemy_firefly2.png",
+	Explosion = "ExploFirefly2",
+	ImpactSound = "/impact/dynamic/enemy_projectile",
+	Projectile = "effects/shot_firefly2",
+	TipImage = {
+		Unit = Point(2,3),
+		Enemy = Point(2,1),
+		Target = Point(2,2),
+		Acid = Point(3,3),
+		CustomPawn = "BetaCentipede2"
+	}
+}
+
+
+BetaCentipedeAtkB = BetaCentipedeAtk2:new{Damage=3, Class = "Enemy",Name = "Dissolving Bile", Description = "Swallows A.C.I.D. on adjacent tiles to heal, then releases acidic vomit on adjacent tiles, dealing 3 damage. Applies A.C.I.D. on the user.",}
+
+--Crab
+----------------------
+
+BetaCrabAtk1 = LineArtillery:new{   
+	Name = "Crossfire Expulsions",
+	Description = "Launch artillery attack on a tile and launch a unstable mass of goo for both 2 damage.",
+	ArtillerySize = 5,
+	Explosion = "ExploArt1",
+	Damage = 1,
+	Type = 2, 
+	Class = "Enemy",
+	Icon = "weapons/enemy_crab1.png",
+	ImpactSound = "/impact/generic/explosion",
+	Projectile = "effects/shotup_crab1.png",
+	Projectile2 = "effects/shot_firefly",
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy = Point(2,2),
+		Enemy2 = Point(2,0),
+		Building = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "Crab1"
+	}
+}
+
+function BetaCrabAtk1:GetSkillEffect(p1, p2)	--Code should be very short if not for a cleaner preview
+	local ret = SkillEffect()
+	local dir = GetDirection(p2 - p1)
+	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE) 
+
+	ret:AddQueuedArtillery(SpaceDamage(p2, self.Damage), self.Projectile)
+	ret:AddQueuedProjectile(SpaceDamage(target, self.Damage), self.Projectile2)
+	return ret
+end
+
+----------|||------------
+
+BetaCrabAtk2 = BetaCrabAtk1:new{   
+	Name = "Crossfire Expulsions",
+	Description = "Launch artillery attack on a tile and launch a unstable mass of goo for both 2 damage.",
+	ArtillerySize = 5,
+	Explosion = "ExploArt1",
+	Damage = 2,
+	Type = 2, 
+	Class = "Enemy",
+	Icon = "weapons/enemy_crab2.png",
+	ImpactSound = "/impact/generic/explosion",
+	Projectile = "effects/shotup_crab2.png",
+	Projectile2 = "effects/shot_firefly",
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy = Point(2,2),
+		Enemy2 = Point(2,0),
+		Building = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "Crab2"
+	}
+}
+
+BetaCrabAtkB = BetaCrabAtk2:new{Damage = 3, Class = "Enemy", Name = "Unrelenting Expulsions"}
+
+--Bouncer
+----------------------
+
+BetaBouncerAtk1_StarfishAtk = Skill:new{
+	Name = "V-Horns",
+	Description = "Deal 1 damage to the target then bounce backwards.",
+	PathSize = 1,
+	Damage = 1,
+	Range = 1,
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/bouncer_1",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		Building = Point(2,0),
+		CustomPawn = "BetaBouncer1"
+	}
+}
+
+function BetaBouncerAtk1_StarfishAtk:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local direction = GetDirection(p2 - p1)
+	local dirback = GetDirection(p1 - p2)
+	local SecondFrom = false
+	local count = 0
+	local damage = SpaceDamage(p1, 0, dirback)
+	damage.sAnimation = "airpush_"..dirback
+	ret:AddQueuedDamage(damage)
+	
+	damage = SpaceDamage(p2,self.Damage, direction)
+	damage.sAnimation = "SwipeClaw2"
+	damage.sSound = self.SoundBase.."/attack"
+
+	for j = 1,3 do	--check if onther vek from behind or side
+		if Board:IsPawnSpace(p1 + DIR_VECTORS[(direction + j)% 4]) and Board:GetPawn(p1 + DIR_VECTORS[(direction + j)% 4]):GetTeam() == TEAM_ENEMY then 
+			SecondFrom = true
+		else
+			count = count + 1
+		end
+	end
+	if count == 3 then 
+		SecondFrom = false
+		count = 0
+	end
+	if SecondFrom then
+		damage.loc = p2 + DIR_VECTORS[(direction + 1)% 4]
+		ret:AddQueuedDamage(damage)
+		damage.loc = p2 + DIR_VECTORS[(direction - 1)% 4]
+		ret:AddQueuedDamage(damage)
+	else
+		ret:AddQueuedDamage(damage)
+	end
+
+	return ret
+end	
+
+----------|||------------
+
+BetaBouncerAtk2_StarfishAtk = BetaBouncerAtk1_StarfishAtk:new{
+	Name = "V-Horns",
+	Description = "Deal 3 damage to the target then bounce backwards.",
+	PathSize = 1,
+	Damage = 3,
+	Range = 1,
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/bouncer_2",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		Building = Point(2,0),
+		CustomPawn = "BetaBouncer2"
+	}
+}
+
+BetaBouncerAtkB = BetaBouncerAtk2_StarfishAtk:new{Damage=4, Class = "Enemy",Name = "Shattering Horns", Description = "Deal 4 damage to the target and pushes it, then pushes itself into the target's tile.",}
