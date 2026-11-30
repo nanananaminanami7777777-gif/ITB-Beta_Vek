@@ -9,7 +9,7 @@ Thank for WitheredPlate's help
 **Starfish**: flee to  opposite tile when adjacent tile be damaged.Really thank for Metalocif helping for the code.
 **Scarab**: would stick to the old idea(freeaim) because some reason i dont know how to explain in english.
 **Centipede**: airbuster, projectile would check every empty tile, if it had building or unit on the side then explode. direct hit only damage one tile.
-**Crab**: crossfire, one artillery tile and one projectile tile damage at the same time, have to think how to write the code
+**Crab**: crossfire, one artillery tile and one projectile tile damage at the same time
 **Bouncer**: if side or behind had a vek attack change to attack two oblique tiles (like mantis) with push, still push itself.
 **Gastropod**: had 3/5HP, instant kill any unit that had equal or lower hp.
 **Mosquito**: heatseeker, attack cause fire, ai would aim for burning unit(even vek) if possible

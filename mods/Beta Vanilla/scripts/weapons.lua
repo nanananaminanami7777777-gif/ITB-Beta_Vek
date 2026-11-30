@@ -1079,6 +1079,56 @@ BetaDungAtk2 = BetaDungAtk1:new{	--tumblebug
 BetaDungAtkB = BetaDungAtk2:new{AlsoQueued = true,Class = "Enemy",Name = "Combustible Prizes", Description = "Create an explosive boulder and set it on fire, then prepares to create another.",}
 --sorry Jefepato --loled by HK
 
+--Moth
+----------------------
+
+BetaMothAtk1 = LineArtillery:new{   
+	Name = "Shockwave Pellets",
+	Description = "Launch an artillery attack for 1 damage and cause 2 shockwaves, pushing toward shooter and behind target.",
+	ArtillerySize = 5,
+	Explosion = "ExploArt1",
+	Damage = 1,
+	Class = "Enemy",
+	ImpactSound = "/enemy/moth_1/attack_impact",
+	LaunchSound = "/enemy/moth_1/attack_launch",
+	Projectile = "effects/shotup_crab1.png",
+	Projectile2 = "effects/shot_firefly",
+	TipImage = {
+		Unit = Point(2,3),
+		Enemy = Point(2,1),
+		Enemy2 = Point(1,3),
+		Target = Point(2,1),
+		CustomPawn = "BetaMoth1"
+	}
+}
+
+function BetaMothAtk1:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local dir = GetDirection(p2-p1)
+	local dir2 = GetDirection(p1-p2)	--backward
+	local pushtarget = GetProjectileEnd(p1,p2,PATH_PROJECTILE)  
+	local pushtarget2 = GetProjectileEnd(p2,p1,PATH_PROJECTILE)  --backward
+	
+	local damage = SpaceDamage(p1, 0)
+	damage.sAnimation = "airpush_"..dirback
+
+	SkillEffect["New_AddQueuedProjectile"] = function(self, origin, damage, graphics, delay) -- add our own queued artillery that can start from anywhere
+    	local fx = SkillEffect()
+    	fx["AddProjectile"](fx, origin, damage, graphics, delay)
+    	self.q_effect:AppendAll(fx.effect)
+	end
+
+	damage = SpaceDamage(p2, self.Damage)
+	ret:AddQueuedArtillery(damage, self.Projectile)
+	
+	return ret
+end
+
+
+
+BetaMothAtkB = BetaMothAtk2:new{Damage = 5, Class = "Enemy", Name = "Anathema Pellets"}
+
+
 --Plasmodia
 ----------------------
 BetaShamanAtk1a = Skill:new{ 

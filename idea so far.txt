@@ -18,11 +18,11 @@ Thank for WitheredPlate's help
 **Writeing code**
 **Plasmodia**: set a spore on vek or mech. 
 **Blobber**: set a bomb on vek or mech. need to find a way to lock on p2 pawn even it move.
-**Moth**:
-**Digger**:
+**Moth**:Artillery cause two shockwaves(projectile) that push unit, need to look at far line's code
+**Digger**:attack building:gain unpushable and Burrowe for this turn, attack mech:rock surround mech instead
 
 **Had some serious technique problem i don't know how to fix yet**
 
 **No idea**
-**Burrower**: no idea, are think using Metalocif's idea though
+**Burrower**: are think using Metalocif's idea though, or using that super complicated one
 **Spider**:no idea
