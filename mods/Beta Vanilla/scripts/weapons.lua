@@ -32,6 +32,7 @@ function BetaFireflyAtk1:GetSkillEffect(p1,p2)
 	local dir = GetDirection(p2 - p1)
 	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE) 
 	local damage = SpaceDamage(target, self.Damage)	
+	local safefire = SpaceDamage(target, DAMAGE_ZERO)	
 	local distance = p1:Manhattan(target)%2	
 	if  distance == 1 then
 		damage.iDamage = self.Damage
@@ -121,7 +122,7 @@ BetaHornetAtk1 = Skill:new{
 function BetaHornetAtk1:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
 	local direction = GetDirection(p2 - p1)	
-	
+	local user = Board:GetPawn(p1)
 	local damage = SpaceDamage(p2,self.Damage)
 	local damage2 = SpaceDamage(p2+DIR_VECTORS[direction],self.Damage)
 	damage.sAnimation = "explohornet_"..direction
@@ -288,7 +289,7 @@ function BetaScorpionAtk1:GetSkillEffect(p1, p2)
 	
 
 	if Board:IsPawnSpace(p3) then
-		if	not Board:IsBlocked(p2) then 
+		if	not Board:IsBlocked(p2, PATH_PROJECTILE) then 
 				-- actual leap via script to hide preview.
 				ret:AddQueuedScript(string.format([[
 					local leap = PointList();
@@ -905,6 +906,178 @@ BetaBurnbugAtk2 = BetaBurnbugAtk1:new{
 }
 
 BetaBurnbugAtkB = BetaBurnbugAtk2:new{Damage = 0,Class = "Enemy",Name = "Thrashing Proboscis"}
+
+--Mosquito
+----------------------
+
+BetaMosquitoAtk1 = Skill:new{
+	PathSize = 1,
+	Damage = 1,
+	Range = 1,
+	Name = "Burning Tentacles",
+	Description = "Smoke the target, preparing to whip it for 1 damage and burn, will seek burning with high priority",
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/mosquito_1",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "BetaMosquito1"
+	}
+}
+
+function BetaMosquitoAtk1:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local direction = GetDirection(p2 - p1)
+	
+	local sound = SpaceDamage(p2)
+	ret:AddDamage(SoundEffect(p2,self.SoundBase.."/attack_smoke"))
+	local damage = SpaceDamage(p2,0)
+	damage.sAnimation = ""
+	damage.iSmoke = 1
+	ret:AddDamage(damage)
+
+	damage = SpaceDamage(p2,self.Damage)
+	damage.sSound = self.SoundBase.."/attack"
+	damage.sAnimation = "explomosquito_"..direction
+	damage.sScript = string.format("Board:SetFire(%s, %s)", p2:GetString(), "true")
+	ret:AddQueuedMelee(p1, damage)
+	return ret
+end	
+
+function BetaMosquitoAtk1:GetTargetScore(p1,p2)
+	--Heatseeking
+	local ret = 0
+	if Board:GetTerrain(p2) == TERRAIN_BUILDING then ret = ret + 5 end
+	if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_PLAYER then
+		if Board:GetPawn(p2):IsFire() then ret = ret + 15 end
+		if Board:GetPawn(p2):IsFrozen() then 
+				ret = ret - 5 
+		else
+				ret = ret + 5
+			end 
+		end 
+		if Board:GetPawn(p2) and Board:GetPawn(p2):GetTeam() == TEAM_ENEMY then
+			if Board:GetPawn(p2):IsFrozen() then
+				ret = ret + 5
+			else
+				ret = ret - 5
+			end
+		end
+    return ret
+end
+
+----------|||------------
+
+BetaMosquitoAtk2 = BetaMosquitoAtk1:new{
+	PathSize = 1,
+	Damage = 3,
+	Range = 1,
+	Name = "Burning Tentacles",
+	Description = "Smoke the target, preparing to whip it for 1 damage and burn, will seek burning with high priority",
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/mosquito_1",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "BetaMosquito2"
+	}
+}
+
+BetaMosquitoAtkB = BetaMosquitoAtk2:new{Damage = 4,Class = "Enemy",Name = "Tempest Tentacles"}
+
+--Tumblebug
+----------------------
+BetaDungAtk1 = DungAtk1:new{	--tumblebug
+	Damage = 3,
+	PathSize = 1,
+	RockCount = 1,
+	Name = "Overkill Prizes",
+	Description = "Create an boulder, preparing to destroy it next turn by attacking it for 3 damage, causing a explosion when destroyed.",
+	Class = "Enemy",
+	SoundId = "dung_1",
+	LaunchSound = "",
+	Explosion = "ExploAir1",
+	Deployed = "Wall",
+	TipImage = {
+		Unit = Point(2,3),
+		Enemy = Point(2,1),
+		Building = Point(3,2),
+		Target = Point(2,2),
+		CustomPawn = "BetaDung1"
+	}
+}
+
+function BetaDungAtk1:GetTargetScore(p1,p2)
+	--Beta Tumblebug creates bombs(), so it wants empty spaces adjacent to stuff
+	local ret = 0
+	if Board:IsBlocked(p2, PATH_GROUND) or Board:IsSmoke(p2) then return -100 end
+	for j = DIR_START, DIR_END do
+		local curr = p2 + DIR_VECTORS[j]
+		local pawn = Board:GetPawn(curr)
+		if Board:GetTerrain(curr) == TERRAIN_BUILDING then ret = ret + 5 end
+		if pawn and pawn:GetTeam() == TEAM_PLAYER then ret = ret + 5 end
+		if pawn and pawn:GetTeam() == TEAM_ENEMY and pawn:IsQueued() then ret = ret - 5 end
+	end
+    return ret
+end
+
+function BetaDungAtk1:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local spawn = SpaceDamage(p2, 0)
+	local dir = GetDirection(p2 - p1)
+	spawn.sPawn = self.Deployed
+
+	if self:CanSpawnRock(p2) then
+		ret:AddSound("/enemy/"..self.SoundId.."/spawn_rock")
+		ret:AddMelee(p1, spawn)
+	end	
+
+	local queued_attack = SpaceDamage(p2, self.Damage)
+	queued_attack.sSound = "/enemy/"..self.SoundId.."/attack"
+	queued_attack.sAnimation = "explorocker_"..dir
+	ret:AddQueuedMelee(p1,queued_attack)
+
+	if Board:IsDeadly(queued_attack, Board:GetPawn(p1)) then 
+		queued_attack.bKO_Effect = true --this is just visuals
+		queued_attack.sAnimation = "ExploArt2"
+		queued_attack.sSound = "/enemy/beetle_1/attack_impact"
+		for j = DIR_START, DIR_END do
+		local curr = p2 + DIR_VECTORS[j]
+		local boom = SpaceDamage(curr, 1)
+		boom.sAnimation = "exploout2_"..j
+		ret:AddQueuedDamage(boom)
+		end	
+	end
+	return ret
+end
+
+----------|||------------
+
+BetaDungAtk2 = BetaDungAtk1:new{	--tumblebug
+	Damage = 5,
+	PathSize = 1,
+	RockCount = 1,
+	Name = "Overkill Prizes",
+	Description = "Create an boulder, preparing to destroy it next turn by attacking it for 5 damage, causing a explosion when destroyed.",
+	Class = "Enemy",
+	SoundId = "dung_2",
+	LaunchSound = "",
+	Deployed = "Wall",
+	TipImage = {
+		Unit = Point(2,3),
+		Enemy = Point(2,1),
+		Building = Point(3,2),
+		Target = Point(2,2),
+		CustomPawn = "BetaDung2"
+	}
+}
+
+BetaDungAtkB = BetaDungAtk2:new{AlsoQueued = true,Class = "Enemy",Name = "Combustible Prizes", Description = "Create an explosive boulder and set it on fire, then prepares to create another.",}
+--sorry Jefepato --loled by HK
 
 --Plasmodia
 ----------------------

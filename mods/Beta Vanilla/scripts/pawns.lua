@@ -438,7 +438,7 @@ AddPawn("BetaHornet2")
 BetaBurrower1 = Pawn:new{
 	Name = "Burrower of ",
 	Health = 2,
-	Armor = true,
+	Armor = false,
 	Image = "Betaburrower",
 	ImageOffset = 0,
 	MoveSpeed = 4,
@@ -457,7 +457,7 @@ AddPawn("BetaBurrower1")
 BetaBurrower2 = Pawn:new{
 	Name = "Beta Burrower",
 	Health = 2,
-	Armor = true,
+	Armor = false,
 	Image = "Betaburrower",
 	ImageOffset = 1,
 	MoveSpeed = 4,
