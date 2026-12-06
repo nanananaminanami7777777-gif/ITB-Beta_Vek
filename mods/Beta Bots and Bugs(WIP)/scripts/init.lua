@@ -1,7 +1,7 @@
 local description = "Adds Beta versions of all Vek in Bots and Bugs. See mod options.(WIP)"
 
 local mod = {
-	id = "Meta_BetaBotsAndBugs",
+	id = "HK_BetaBotsAndBugs",
 	name = "Beta Bots and Bugs(WIP)",
 	version = "1.0.0",
 	requirements = {},
