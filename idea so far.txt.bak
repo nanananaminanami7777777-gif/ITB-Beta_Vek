@@ -14,15 +14,17 @@ Thank for WitheredPlate's help
 **Gastropod**: had 3/5HP, instant kill any unit that had equal or lower hp.
 **Mosquito**: heatseeker, attack cause fire, ai would aim for burning unit(even vek) if possible
 **Tumblebug**: 3/5 damage, deploy normal rock, cause explode on kill
+**Moth**:Artillery cause two shockwaves(projectile) that push unit.
+**Digger**:rock surround unit adjacent instead
+
+**Debuging**
+**Plasmodia**: set a spore on vek or mech. 
+**Blobber**: set a bomb on vek or mech. after Plasmodia.
 
 **Writeing code**
-**Plasmodia**: set a spore on vek or mech. 
-**Blobber**: set a bomb on vek or mech. need to find a way to lock on p2 pawn even it move.
-**Moth**:
-**Digger**:
+**Burrower**: spawn rocks on three tiles. Queues pushing each rock toward.
 
 **Had some serious technique problem i don't know how to fix yet**
 
 **No idea**
-**Burrower**: no idea, are think using Metalocif's idea though
 **Spider**:no idea

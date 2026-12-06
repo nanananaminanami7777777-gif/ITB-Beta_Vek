@@ -250,8 +250,8 @@ BetaMosquito2 = Pawn:new{
 AddPawn("BetaMosquito2")
 
 BetaDigger1 = Pawn:new{
-	Name = "Digger of ",
-	Health = 2,
+	Name = "Digger of Go",
+	Health = 3,
 	MoveSpeed = 3,
 	Image = "Betadigger",
 	ImageOffset = 0,
@@ -266,7 +266,7 @@ AddPawn("BetaDigger1")
 
 BetaDigger2 = Pawn:new{
 	Name = "Beta Digger",
-	Health = 4,
+	Health = 5,
 	MoveSpeed = 3,
 	Image = "Betadigger",
 	ImageOffset = 1,
@@ -509,7 +509,7 @@ BetaShaman1 = Pawn:new{
 	MoveSpeed = 2,
 	Image = "Betashaman",
 	ImageOffset = 0,
-	SkillList = { "BetaShamanAtk1a", "BetaShamanAtk1b"},
+	SkillList = { "BetaShamanAtk1"},
 	SoundLocation = "/enemy/shaman/",
 	Portrait = "enemy/BetaShaman2",
 	DefaultTeam = TEAM_ENEMY,
@@ -524,7 +524,7 @@ BetaShaman2 = Pawn:new{
 	MoveSpeed = 2,
 	Image = "Betashaman",
 	ImageOffset = 1,
-	SkillList = { "BetaShamanAtk2a", "BetaShamanAtk2b"},
+	SkillList = { "BetaShamanAtk2"},
 	SoundLocation = "/enemy/shaman/",
 	Portrait = "enemy/BetaShaman2",
 	DefaultTeam = TEAM_ENEMY,
@@ -538,6 +538,7 @@ BetaTotem1 = Pawn:new{
 	Health = 1,
 	MoveSpeed = 0,
 	Minor = true,
+	Orbital = true,
 	Image = "Betatotem",
 	ImageOffset = 0,
 	SkillList = { "" },
@@ -554,6 +555,7 @@ BetaTotem2 = Pawn:new{
 	Health = 1,
 	MoveSpeed = 0,
 	Minor = true,
+	Orbital = true,
 	Image = "Betatotem",
 	ImageOffset = 1,
 	SkillList = { "" },
@@ -768,7 +770,7 @@ local function GetAdjacentStarfishIds(point)
 	local ret = {}
 	for i = DIR_START, DIR_END do
   		local curr = point + DIR_VECTORS[i]
-  		if Board:GetPawn(curr) and (Board:GetPawn(curr):GetType() == "BetaStarfish1" or Board:GetPawn(curr):GetType() == "BetaStarfish2") then
+  		if Board:GetPawn(curr) and (Board:GetPawn(curr):GetType():sub(1, 12) == "BetaStarfish" ) then
 			ret[#ret+1] = Board:GetPawn(curr):GetId()
   		end
 	end
@@ -812,21 +814,125 @@ local function StarfishFlee(skillEffect, key)
 	end
 end
 
-local HOOK_Starfish = function(mission, pawn, weaponId, p1, p2, skillEffect)
+local function Shaman_DecideDirction(p2)
+	local ret
+	local max = 0
+	for dir = DIR_START, DIR_END do
+		local score = 0
+		local target = target + DIR_VECTORS[dir]
+		while Board:IsValid(target) do
+			if Board:GetPawn(target) or Board:GetTerrain(target) == TERRAIN_BUILDING then
+				score = score + 1
+			end
+			target = target + DIR_VECTORS[dir]
+    	end
+		if score > max then
+			max = score
+			ret = dir
+		end
+	end
+	return ret
+end
+
+local function HostHunt(pawn, weaponId, p1 , p2, skillEffect)
+	local mission = GetCurrentMission()
+	if weaponId:sub(1, 13) == "BetaShamanAtk" then
+		--mission["BetaShaman"..pawn:GetId().."HuntList"] = mission["BetaShaman"..pawn:GetId().."HuntList"] or {}
+		--mission["BetaShaman"..pawn:GetId().."HuntList"][1] = Board:GetPawn(p2):GetId()
+		--mission["BetaShaman"..pawn:GetId().."HuntList"][2] = Shaman_DecideDirction(p2)
+		for _, fx in ipairs(extract_table(skillEffect["q_effect"])) do
+			if mission["BetaShaman"..pawn:GetId().."HuntList"] and Board:GetPawn(mission["BetaShaman"..pawn:GetId().."HuntList"][1])then				
+				local Newp2 = Board:GetPawn(mission["BetaShaman"..pawn:GetId().."HuntList"]):GetSpace()				
+				if fx.iDamage == 0 then fx.loc = Newp2 end
+				--LOG("Now targeted "..Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetMechName())
+			end
+		end		
+	end
+	if weaponId:sub(1, 14) == "BetaBlobberAtk" then
+		--mission["BetaBlobber"..pawn:GetId().."HuntList"] = mission["BetaBlobber"..pawn:GetId().."HuntList"]
+		--mission["BetaBlobber"..pawn:GetId().."HuntList"] = Board:GetPawn(p2):GetId() 
+		for _, fx in ipairs(extract_table(skillEffect["q_effect"])) do
+			if mission["BetaBlobber"..pawn:GetId().."HuntList"] and Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"])then				
+				local Newp2 = Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetSpace()				
+				for dir = DIR_START, DIR_END do					
+					if fx.sAnimation == "exploout2_"..dir then
+						fx.loc = Newp2 + DIR_VECTORS[dir]
+					end
+				end		
+				if fx.iDamage == 0 then fx.loc = Newp2 end
+				--LOG("Now targeted "..Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetMechName())
+			end
+		end
+	end
+end
+
+local function HostKill(pawn)
+	LOG("killed")
+	local mission = GetCurrentMission()
+	local list = extract_table(Board:GetPawns(TEAM_ENEMY))
+	for _, id in pairs(list) do
+		local killer = Board:GetPawn(id)
+		if mission["BetaShaman"..id.."HuntList"] and not (Board:GetPawn(mission["BetaShaman"..id.."HuntList"][1])) then
+			killer:ClearQueued()
+			LOG("BetaShaman"..id.." ClearQueued because host is dead.")
+		end
+		if mission["BetaBlobber"..id.."HuntList"] and not (Board:GetPawn(mission["BetaBlobber"..id.."HuntList"]))then
+			killer:ClearQueued()
+			LOG("BetaBlobber"..id.." ClearQueued because host is dead.")
+		end
+	end
+end
+
+local function HostStop()
+	local mission = GetCurrentMission()
+	local list = extract_table(Board:GetPawns(TEAM_ENEMY))
+	if Board:GetTurn() == 1 then 
+		LOG("TEAM_PLAYER")
+	end
+	for _, id in pairs(list) do
+		if mission["BetaShaman"..id.."HuntList"] then
+			mission["BetaShaman"..id.."HuntList"] = {} or {}
+			mission["BetaShaman"..id.."HuntList"][1] = nil
+			mission["BetaShaman"..id.."HuntList"][2] = nil
+			LOG("BetaShaman"..id.."HuntList Cleaned")
+		end
+		if mission["BetaBlobber"..id.."HuntList"] then
+			mission["BetaBlobber"..id.."HuntList"] = nil
+			LOG("BetaBlobber"..id.."HuntList Cleaned")
+		end
+	end
+end
+
+local HOOK_PawnTracked = function(mission, pawn) --clean the host for retarget next turn
+	if not mission or pawn then return end
+
+end
+
+local HOOK_PawnUntracked = function(mission, pawn) --clean the host for retarget next turn
+	if not mission or pawn then return end
+	HostKill(pawn)
+end
+
+local HOOK_NextTurn = function(mission) --clean the host for retarget next turn
+	if not mission then return end
+	HostStop()
+end
+
+local HOOK_SkillBuild = function(mission, pawn, weaponId, p1, p2, skillEffect)
 	if not mission or not pawn then return end
 	StarfishFlee(skillEffect, "effect")
 	StarfishFlee(skillEffect, "q_effect")
+	HostHunt(pawn, weaponId, p1 , p2, skillEffect)
 end
 
---local HOOK_Starfish_Queued = function(mission, pawn, weaponId, p1, p2, p3, skillEffect)
---	if not mission or not pawn then return end
---	StarfishFlee(skillEffect, "effect")
---	StarfishFlee(skillEffect, "q_effect")
---end
-
 local function EVENT_onModsLoaded()
-	modapiext:addSkillBuildHook(HOOK_Starfish)
---	modapiext:addFinalEffectBuildHook(HOOK_Starfish_Queued)	
+	--modApiExt:addPawnTrackedHook(HOOK_PawnTracked)
+	modapiext:addPawnUntrackedHook(HOOK_PawnUntracked)
+	modapiext:addSkillBuildHook(HOOK_SkillBuild)
+	--modapiext:addSkillEndHook(HOOK_SkillEnd)
+	--modapiext:addPawnPositionChangedHook(HOOK_PawnPositionChanged)
+	modApi:addNextTurnHook(HOOK_NextTurn)
+	
 end
 
 modApi.events.onModsLoaded:subscribe(EVENT_onModsLoaded)
