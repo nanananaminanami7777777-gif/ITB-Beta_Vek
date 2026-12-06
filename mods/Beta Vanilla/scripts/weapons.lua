@@ -1251,7 +1251,7 @@ BetaShamanAtk1 = LineArtillery:new{
 	Projectile = "effects/shot_firefly",
 	ImpactSound = "/enemy/shaman_1/attack_impact",
 	LaunchSound = "/enemy/shaman_1/attack_launch",
-	Explosion = "",
+	Explosion = "ExploFirefly1",,
 	DualSpawn = false,
 	TipImage = {
 		CustomPawn = "BetaShaman1",
@@ -1344,6 +1344,7 @@ function BetaShamanAtk1:GetSkillEffect(p1, p2)
 
 	local shot = GetProjectileEnd(p2 ,p2 + DIR_VECTORS[targetDir],PATH_PROJECTILE) 
 	local damage = SpaceDamage(shot, self.Damage, targetDir)
+	damage.sAnimation = self.Explosion
 
 	SkillEffect["New_AddQueuedProjectile"] = function(self, origin, damage, graphics, delay) -- add our own queued artillery that can start from anywhere
     	local fx = SkillEffect()
@@ -1352,6 +1353,7 @@ function BetaShamanAtk1:GetSkillEffect(p1, p2)
 	end
 
 	local fake = SpaceDamage(p2 , 0)
+	fake.sSound = self.LaunchSound
 	ret:AddArtillery(fake, self.MyArtillery)
 	ret:AddQueuedArtillery(fake, "")
 	ret:New_AddQueuedProjectile(p2, damage, self.Projectile, FULL_DELAY)
@@ -1453,6 +1455,7 @@ function BetaBlobberAtk1:GetSkillEffect(p1, p2)
 
 	local damage = SpaceDamage(p2, self.Damage)
 	local fake = SpaceDamage(p2 , 0)
+	fake.sSound = self.ImpactSound
 	ret:AddArtillery(fake, self.MyArtillery)
 	ret:AddQueuedArtillery(fake, "")
 	for dir = DIR_START, DIR_END do
