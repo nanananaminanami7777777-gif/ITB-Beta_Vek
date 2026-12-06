@@ -5,8 +5,8 @@ Adds alternate versions of all Veks called Transfigured Vek by HK_Stupid, only V
 Added every alternate Vanilla Vek but Spider.
 
 ## Credit:
-- HK_Stupid(idea)
-- Metalocif(Most code are copy and edit from his Omega Vek)
+- HK_Stupid(Idea)
+- Metalocif(Most code are copy and edit from his Omega Vek, Also some beta vek can not exist with out his coding help)
 
 ## Special Thanks:
 - Metalocif
