@@ -1,14 +1,18 @@
 # Beta Vek
 Adds alternate versions of all Veks called Transfigured Vek by HK_Stupid, only Vanilla Vek for now.
 
-V0.9
+## V0.9.0
 Added every alternate Vanilla Vek but Spider.
 
-Credit:
-Metalocif (also thank for let me steal the code for edit)
-WitheredPlate
-Truelch
-Generic Luna
-and other i don't mention in Discrod Server
+## Credit:
+- HK_Stupid(idea)
+- Metalocif(Most code are copy and edit from his Omega Vek)
 
-Thank you for technique support and my 1000 stupid Questions every day!m(_ _)m
+## Special Thanks:
+- Metalocif
+- WitheredPlate
+- Truelch
+- Generic Luna
+- and other i don't mention in Discrod Server
+
+-Thank you for technique support and my 1000 stupid Questions every day!m(_ _)m
