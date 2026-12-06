@@ -340,7 +340,7 @@ BetaBouncer2 = Pawn:new{
 AddPawn("BetaBouncer2")
 
 BetaMoth1 = Pawn:new{
-	Name = "Moth of ",
+	Name = "Moth of Pulse",
 	Health = 3,
 	MoveSpeed = 3,
 	Flying = true,
@@ -436,7 +436,7 @@ BetaHornet2 = Pawn:new{
 AddPawn("BetaHornet2")
 
 BetaBurrower1 = Pawn:new{
-	Name = "Burrower of ",
+	Name = "Burrower of Dig",
 	Health = 2,
 	Armor = false,
 	Image = "Betaburrower",
@@ -670,7 +670,7 @@ BetaSpider1 = Pawn:new{
 	Image = "Betaspider",
 	ImageOffset = 0,
 	Jumper = true,
-	SkillList = { "BetaSpiderAtk1" },
+	SkillList = { "SpiderAtk1" },
 	SoundLocation = "/enemy/spider/",
 	Portrait = "enemy/BetaSpider2",
 	DefaultTeam = TEAM_ENEMY,
@@ -686,7 +686,7 @@ BetaSpider2 = Pawn:new{
 	Image = "Betaspider",
 	ImageOffset = 1,
 	Jumper = true,
-	SkillList = { "BetaSpiderAtk2" },
+	SkillList = { "SpiderAtk2" },
 	SoundLocation = "/enemy/spider/",
 	Portrait = "enemy/BetaSpider2",
 	DefaultTeam = TEAM_ENEMY,
