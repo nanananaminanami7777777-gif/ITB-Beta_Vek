@@ -664,7 +664,7 @@ BetaStarfish2 = Pawn:new{
 AddPawn("BetaStarfish2")
 
 BetaSpider1 = Pawn:new{
-	Name = "Spider of ",
+	Name = "Spider of Evil",
 	Health = 2,
 	MoveSpeed = 2,
 	Image = "Betaspider",
