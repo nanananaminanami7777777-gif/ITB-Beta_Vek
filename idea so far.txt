@@ -7,7 +7,7 @@ Thank for WitheredPlate's help
 **Scorpion**: back sting, web target ,  set a artillery a tile behind from and shot to in front of the scorpion, cancel attack if both tiles blocked.
 **Beetle**: effect based on Charge distant ,0/1 damage at pointblank, 2/3 damage and push at 2 tile, 4/5 damage, push and explosion at 3 tile.
 **Starfish**: flee to  opposite tile when adjacent tile be damaged.Really thank for Metalocif helping for the code.
-**Scarab**: would stick to the old idea(freeaim) because some reason i dont know how to explain in english.
+**Scarab**:Attack at knight's move.
 **Centipede**: airbuster, projectile would check every empty tile, if it had building or unit on the side then explode. direct hit only damage one tile.
 **Crab**: crossfire, one artillery tile and one projectile tile damage at the same time
 **Bouncer**: if side or behind had a vek attack change to attack two oblique tiles (like mantis) with push, still push itself.

@@ -1582,3 +1582,136 @@ BetaBurrowerAtkB = BetaBurrowerAtk2:new{Damage = 3, Class = "Enemy", Name = "Cru
 
 --Spider
 ----------------------
+
+BetaSpiderAtk1 = LineArtillery:new{
+	Name = "Evil Offspring",
+	Description = "Throw a sticky egg that ready to grapple and web other target",
+	MyPawn = "BetaWebbEgg1",
+	MyArtillery =  "effects/shotup_webling.png",
+	Icon = "weapons/enemy_scorpion1.png",	
+	OnlyEmpty = true,
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/scorpion_soldier_1",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "BetaSpider1"
+	}
+}
+
+function BetaSpiderAtk1:GetTargetScore(p1,p2)
+	local effect = SkillEffect()
+	
+	local pos_score = Board:GetDeployLocScore(p2)
+	
+	if pos_score < 0 then return pos_score end
+	
+	local targetScore = 0
+	for i = DIR_START, DIR_END do
+		local curr = GetProjectileEnd(p2 ,p2 + DIR_VECTORS[i],PATH_PROJECTILE) 		
+		if Board:GetPawnTeam(curr) == TEAM_ENEMY then
+			targetScore = targetScore - 2
+		elseif Board:GetPawnTeam(curr) == TEAM_PLAYER then
+			targetScore = targetScore + 5
+		elseif Board:IsBuilding(curr) then
+			targetScore = targetScore - 5
+		elseif Board:IsValid(curr) then
+			targetScore = targetScore + 2
+		end
+	end
+	
+	return targetScore
+end
+
+function BetaSpiderAtk1:GetSkillEffect(p1,p2)
+	local ret = SkillEffect()
+	local damage = SpaceDamage(p2)
+	damage.sPawn = self.MyPawn
+	ret:AddArtillery(damage, self.MyArtillery)	
+	return ret
+end
+
+----------|||------------
+
+BetaSpiderAtk2 = BetaSpiderAtk1:new{
+	Name = "Wicked Offspring",
+	Description = "Throw a sticky egg that ready to grapple and web other target",
+	MyPawn = "BetaWebbEgg1",
+	MyArtillery =  "effects/shotup_webling.png",
+	Icon = "weapons/enemy_scorpion1.png",	
+	Class = "Enemy",
+	LaunchSound = "",
+	SoundBase = "/enemy/scorpion_soldier_1",
+	TipImage = {
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+		CustomPawn = "BetaSpider2"
+	}
+}
+
+--Spider Egg
+----------------------
+BetaWebeggHatch1 = Skill:new{ 
+	SpiderType = "Spiderling1",
+	LaunchSound = "/enemy/burnbug_1/attack_launch",
+	PullSound = "/enemy/burnbug_1/attack_pull",
+	PathSize = 1,	
+	Class = "Enemy",
+	TipImage = {
+		Unit = Point(2,2),
+		Target = Point(2,2),
+		CustomPawn = "BetaWebbEgg1",
+	}
+}
+
+function BetaWebeggHatch1:GetTargetScore(p)
+	return 10
+end
+
+function BetaWebeggHatch1:GetSkillEffect(p1,p2)
+	local ret = SkillEffect()
+
+	for dir = DIR_START, DIR_END do 
+	local direction = dir
+	
+	local target = p1 + DIR_VECTORS[direction]
+	
+	while not Board:IsBlocked(target, PATH_PROJECTILE) and Board:IsValid(target) do
+		target = target + DIR_VECTORS[direction]
+	end
+	
+	local valid = true
+	
+	if not Board:IsValid(target) then
+		valid = false
+		target = target - DIR_VECTORS[direction]
+	end
+	
+	local damage = SpaceDamage(target)
+	damage.bHidePath = true
+	ret:AddQueuedProjectile(damage,"effects/shot_grapple")
+	
+	damage = SpaceDamage(target, self.Damage)
+	damage.sSound = self.PullSound
+	ret:AddQueuedDamage(damage)
+	
+	--ret:AddDelay(0.1)
+	
+	if not valid or (Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding()) then	-- If it's a pawn
+		ret:AddQueuedCharge(Board:GetSimplePath(target, p1 + DIR_VECTORS[direction]), FULL_DELAY)
+		ret:AddQueuedGrapple(p1,p1 + DIR_VECTORS[direction],"hold")
+	elseif Board:IsBlocked(target, PATH_GROUND) then     --If it's an obstruction
+	--	ret:AddQueuedCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), FULL_DELAY)	
+	end
+		
+	--[[
+	damage = SpaceDamage(p1 + DIR_VECTORS[direction], 0)
+	damage.iFire = 1
+	ret:AddDamage(damage)
+]]
+	end
+	return ret
+end

@@ -666,11 +666,11 @@ AddPawn("BetaStarfish2")
 BetaSpider1 = Pawn:new{
 	Name = "Spider of ",
 	Health = 2,
-	MoveSpeed = 4,
+	MoveSpeed = 2,
 	Image = "Betaspider",
 	ImageOffset = 0,
 	Jumper = true,
-	SkillList = { "SpiderAtk1" },
+	SkillList = { "BetaSpiderAtk1" },
 	SoundLocation = "/enemy/spider/",
 	Portrait = "enemy/BetaSpider2",
 	DefaultTeam = TEAM_ENEMY,
@@ -682,11 +682,11 @@ AddPawn("BetaSpider1")
 BetaSpider2 = Pawn:new{
 	Name = "Beta Spider",
 	Health = 4,
-	MoveSpeed = 4,
+	MoveSpeed = 2,
 	Image = "Betaspider",
 	ImageOffset = 1,
 	Jumper = true,
-	SkillList = { "SpiderAtk2" },
+	SkillList = { "BetaSpiderAtk2" },
 	SoundLocation = "/enemy/spider/",
 	Portrait = "enemy/BetaSpider2",
 	DefaultTeam = TEAM_ENEMY,
@@ -694,6 +694,23 @@ BetaSpider2 = Pawn:new{
 	Tier = TIER_Beta,
 }
 AddPawn("BetaSpider2")
+
+BetaWebbEgg1 = Pawn:new{
+	Health = 1,
+	MoveSpeed = 0,
+	Image = "webling_egg1",
+	Minor = true,
+	IgnoreSmoke = true,
+	IsPortrait = false,
+	DefaultTeam = TEAM_ENEMY,
+	SkillList = { "BetaWebeggHatch1" },
+	SoundLocation = "/enemy/spiderling_egg/",
+	ImpactMaterial = IMPACT_FLESH,
+	VoidShockImmune = true,
+	Tier = TIER_Beta,
+}
+	
+AddPawn("WebbEgg1")
 
 BetaBlobber1 = Pawn:new{
 	Name = "Blobber of Sticky",
@@ -759,7 +776,7 @@ local function GetAdjacentStarfishLocs(point)
 	local ret = {}
 	for i = DIR_START, DIR_END do
   		local curr = point + DIR_VECTORS[i]
-  		if Board:GetPawn(curr) and (Board:GetPawn(curr):GetType() == "BetaStarfish1" or Board:GetPawn(curr):GetType() == "BetaStarfish2") then
+  		if Board:GetPawn(curr) and (Board:GetPawn(curr):GetType():sub(1, 12) == "BetaStarfish" ) then
     	ret[#ret+1] = curr
   		end
 	end
@@ -796,12 +813,20 @@ local function StarfishFlee(skillEffect, key)
 		end
 	end
 	for _, fx in ipairs(extract_table(skillEffect[key])) do
+		if Board:GetPawn(fx.loc) and (Board:GetPawn(fx.loc):GetType():sub(1, 12) == "BetaStarfish" ) then
+			Pushid = Board:GetPawn(fx.loc):GetId()
+			if fx.iPush then 
+				table.insert(starfishesThatMoved, Pushid) 
+			end
+		end
+	end
+	for _, fx in ipairs(extract_table(skillEffect[key])) do
 		local starfishLocs = GetAdjacentStarfishLocs(fx.loc)
 		if fx.iDamage > 0 and fx.iDamage ~= DAMAGE_ZERO and #starfishLocs > 0 then
 			for _, starfishLoc in ipairs(starfishLocs) do
 				local moveTo = starfishLoc + DIR_VECTORS[GetDirection(starfishLoc - fx.loc)]
     			local starfishId = Board:GetPawn(starfishLoc):GetId()
-    			if not (list_contains(starfishesThatMoved, starfishId) or Board:IsBlocked(moveTo, PATH_GROUND) ) then
+    			if not (list_contains(starfishesThatMoved, starfishId) or Board:IsBlocked(moveTo, PATH_GROUND) )  then --and (fx.iPush == moveTo)--and not(Board:IsValid(moveTo)
 					table.insert(starfishesThatMoved, starfishId)
       				local move = PointList()
       				move:push_back(starfishLoc)
