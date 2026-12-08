@@ -873,16 +873,19 @@ local function HostStop(mission, pawn)
 end
 
 local function HostKill(mission, pawn)
-	LOG(pawn:GetId().."killed")
+	--LOG(pawn:GetId().."killed")
 	local list = extract_table(Board:GetPawns(TEAM_ENEMY))
 	for _, id in pairs(list) do
 		local killer = Board:GetPawn(id)
 		if mission["BetaShaman"..id.."HuntList"] and (mission["BetaShaman"..id.."HuntList"][1] == pawn:GetId()) then
 			killer:ClearQueued()
+			--skillEffect:AddScript("Board:AddAlert(".. Board:GetPawn(id):GetSpace():GetString() ..", 'ATTACK CANCEL')")
 			LOG("BetaShaman"..id.." ClearQueued because "..pawn:GetId().."  is dead.")
 		end
 		if mission["BetaBlobber"..id.."HuntList"] and (mission["BetaBlobber"..id.."HuntList"] == pawn:GetId())then
 			killer:ClearQueued()
+			Board:AddAlert(Board:GetPawn(id):GetSpace():GetString(), 'ATTACK CANCEL')
+			--skillEffect:AddScript("Board:AddAlert(".. Board:GetPawn(id):GetSpace():GetString() ..", 'ATTACK CANCEL')")
 			LOG("BetaBlobber"..id.." ClearQueued because "..pawn:GetId().." is dead.")
 		end
 	end
