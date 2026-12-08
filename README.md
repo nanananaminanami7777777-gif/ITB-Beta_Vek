@@ -1,8 +1,8 @@
 # Beta Vek
 Adds alternate versions of all Veks called Transfigured Vek by HK_Stupid, only Vanilla Vek for now.
 
-## V0.9.0
-Added every alternate Vanilla Vek but Spider.
+## V1.0.0
+Added every alternate Vanilla Vek.
 
 ## Credit:
 - HK_Stupid(Idea)
