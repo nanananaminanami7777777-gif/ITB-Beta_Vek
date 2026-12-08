@@ -1251,6 +1251,7 @@ BetaShamanAtk1 = LineArtillery:new{
 	Projectile = "effects/shot_firefly",
 	ImpactSound = "/enemy/shaman_1/attack_impact",
 	LaunchSound = "/enemy/shaman_1/attack_launch",
+	SoundLocation = "/enemy/totem_1/",
 	Explosion = "ExploFirefly1",
 	DualSpawn = false,
 	TipImage = {
@@ -1303,11 +1304,11 @@ end
 local function Shaman_DecideDirction(p2)
 	local ret
 	local max = 0
-	for dir = DIR_START, DIR_END do
+	for dir = 0, 3 do
 		local score = 0
-		local target = target + DIR_VECTORS[dir]
+		local target = p2 + DIR_VECTORS[dir]
 		while Board:IsValid(target) do
-			if Board:GetPawn(target) or Board:GetTerrain(target) == TERRAIN_BUILDING then
+			if (Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_PLAYER) or Board:GetTerrain(target) == TERRAIN_BUILDING then
 				score = score + 1
 			end
 			target = target + DIR_VECTORS[dir]
@@ -1316,7 +1317,9 @@ local function Shaman_DecideDirction(p2)
 			max = score
 			ret = dir
 		end
+		LOG(dir.." Score is "..score)
 	end
+	LOG("Choose "..ret)
 	return ret
 end
 
@@ -1331,8 +1334,7 @@ function BetaShamanAtk1:GetSkillEffect(p1, p2)
 	local	targetLoc
 	
 	if targetId and Board:GetPawn(targetId) and targetDir then 
-	
-		p2 = Board:GetPawn(targetId):GetSpace() 
+		p2 = Board:GetPawn(targetId):GetSpace()
 	else
 		if Board:GetPawn(p2) then
 			targetId = Board:GetPawn(p2):GetId()
@@ -1345,6 +1347,7 @@ function BetaShamanAtk1:GetSkillEffect(p1, p2)
 	local shot = GetProjectileEnd(p2 ,p2 + DIR_VECTORS[targetDir],PATH_PROJECTILE) 
 	local damage = SpaceDamage(shot, self.Damage, targetDir)
 	damage.sAnimation = self.Explosion
+	damage.sSound = self.SoundLocation
 
 	SkillEffect["New_AddQueuedProjectile"] = function(self, origin, damage, graphics, delay) -- add our own queued artillery that can start from anywhere
     	local fx = SkillEffect()
@@ -1373,6 +1376,7 @@ BetaShamanAtk2 = BetaShamanAtk1:new{
 	Projectile = "effects/shot_firefly",
 	ImpactSound = "/enemy/shaman_1/attack_impact",
 	LaunchSound = "/enemy/shaman_1/attack_launch",
+	SoundLocation = "/enemy/totem_1/",
 	Explosion = "",
 	DualSpawn = false,
 	TipImage = {
@@ -1401,6 +1405,7 @@ BetaBlobberAtk1 = LineArtillery:new{
 	Icon = "weapons/enemy_blobber1.png",	
 	MyArtillery =  "effects/shotup_blobber1.png",
 	ImpactSound = "/impact/generic/blob",
+	SoundLocation = "/enemy/blob_1/",
 	Explosion = "exploout2_",
 	TipImage = {
 		CustomPawn = "BetaBlobber1",
@@ -1462,6 +1467,7 @@ function BetaBlobberAtk1:GetSkillEffect(p1, p2)
 		target = p2 + DIR_VECTORS[dir]
 		damage.loc = target
 		damage.sAnimation = "exploout2_"..dir
+		damage.sSound = self.SoundLocation
 		ret:AddQueuedDamage(damage)
 	end
 	return ret
@@ -1478,6 +1484,7 @@ BetaBlobberAtk2 = BetaBlobberAtk1:new{
 	Icon = "weapons/enemy_blobber2.png",	
 	MyArtillery =  "effects/shotup_blobber2.png",
 	ImpactSound = "/impact/generic/blob",
+	SoundLocation = "/enemy/blob_2/",
 	Explosion = "exploout2_",
 	TipImage = {
 		CustomPawn = "BetaBlobber2",

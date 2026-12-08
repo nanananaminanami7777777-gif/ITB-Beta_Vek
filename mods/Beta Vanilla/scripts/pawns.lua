@@ -859,73 +859,37 @@ local function Shaman_DecideDirction(p2)
 	return ret
 end
 
-local function HostHunt(pawn, weaponId, p1 , p2, skillEffect)
-	local mission = GetCurrentMission()
-	if weaponId:sub(1, 13) == "BetaShamanAtk" then
-		--mission["BetaShaman"..pawn:GetId().."HuntList"] = mission["BetaShaman"..pawn:GetId().."HuntList"] or {}
-		--mission["BetaShaman"..pawn:GetId().."HuntList"][1] = Board:GetPawn(p2):GetId()
-		--mission["BetaShaman"..pawn:GetId().."HuntList"][2] = Shaman_DecideDirction(p2)
-		for _, fx in ipairs(extract_table(skillEffect["q_effect"])) do
-			if mission["BetaShaman"..pawn:GetId().."HuntList"] and Board:GetPawn(mission["BetaShaman"..pawn:GetId().."HuntList"][1])then				
-				local Newp2 = Board:GetPawn(mission["BetaShaman"..pawn:GetId().."HuntList"]):GetSpace()				
-				if fx.iDamage == 0 then fx.loc = Newp2 end
-				--LOG("Now targeted "..Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetMechName())
-			end
-		end		
+local function HostStop(mission, pawn)
+	if mission["BetaShaman"..pawn:GetId().."HuntList"] then
+		mission["BetaShaman"..pawn:GetId().."HuntList"] = {} or {}
+		mission["BetaShaman"..pawn:GetId().."HuntList"][1] = nil
+		mission["BetaShaman"..pawn:GetId().."HuntList"][2] = nil
+		LOG("BetaShaman"..pawn:GetId().."HuntList Cleaned")
 	end
-	if weaponId:sub(1, 14) == "BetaBlobberAtk" then
-		--mission["BetaBlobber"..pawn:GetId().."HuntList"] = mission["BetaBlobber"..pawn:GetId().."HuntList"]
-		--mission["BetaBlobber"..pawn:GetId().."HuntList"] = Board:GetPawn(p2):GetId() 
-		for _, fx in ipairs(extract_table(skillEffect["q_effect"])) do
-			if mission["BetaBlobber"..pawn:GetId().."HuntList"] and Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"])then				
-				local Newp2 = Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetSpace()				
-				for dir = DIR_START, DIR_END do					
-					if fx.sAnimation == "exploout2_"..dir then
-						fx.loc = Newp2 + DIR_VECTORS[dir]
-					end
-				end		
-				if fx.iDamage == 0 then fx.loc = Newp2 end
-				--LOG("Now targeted "..Board:GetPawn(mission["BetaBlobber"..pawn:GetId().."HuntList"]):GetMechName())
-			end
-		end
-	end
+	if mission["BetaBlobber"..pawn:GetId().."HuntList"] then
+		mission["BetaBlobber"..pawn:GetId().."HuntList"] = nil
+		LOG("BetaBlobber"..pawn:GetId().."HuntList Cleaned")
+	end	
 end
 
-local function HostKill(pawn)
-	LOG("killed")
-	local mission = GetCurrentMission()
+local function HostKill(mission, pawn)
+	LOG(pawn:GetId().."killed")
 	local list = extract_table(Board:GetPawns(TEAM_ENEMY))
 	for _, id in pairs(list) do
 		local killer = Board:GetPawn(id)
-		if mission["BetaShaman"..id.."HuntList"] and not (Board:GetPawn(mission["BetaShaman"..id.."HuntList"][1])) then
+		if mission["BetaShaman"..id.."HuntList"] and (mission["BetaShaman"..id.."HuntList"][1] == pawn:GetId()) then
 			killer:ClearQueued()
-			LOG("BetaShaman"..id.." ClearQueued because host is dead.")
+			LOG("BetaShaman"..id.." ClearQueued because "..pawn:GetId().."  is dead.")
 		end
-		if mission["BetaBlobber"..id.."HuntList"] and not (Board:GetPawn(mission["BetaBlobber"..id.."HuntList"]))then
+		if mission["BetaBlobber"..id.."HuntList"] and (mission["BetaBlobber"..id.."HuntList"] == pawn:GetId())then
 			killer:ClearQueued()
-			LOG("BetaBlobber"..id.." ClearQueued because host is dead.")
+			LOG("BetaBlobber"..id.." ClearQueued because "..pawn:GetId().." is dead.")
 		end
 	end
 end
 
-local function HostStop()
-	local mission = GetCurrentMission()
-	local list = extract_table(Board:GetPawns(TEAM_ENEMY))
-	if Board:GetTurn() == 1 then 
-		LOG("TEAM_PLAYER")
-	end
-	for _, id in pairs(list) do
-		if mission["BetaShaman"..id.."HuntList"] then
-			mission["BetaShaman"..id.."HuntList"] = {} or {}
-			mission["BetaShaman"..id.."HuntList"][1] = nil
-			mission["BetaShaman"..id.."HuntList"][2] = nil
-			LOG("BetaShaman"..id.."HuntList Cleaned")
-		end
-		if mission["BetaBlobber"..id.."HuntList"] then
-			mission["BetaBlobber"..id.."HuntList"] = nil
-			LOG("BetaBlobber"..id.."HuntList Cleaned")
-		end
-	end
+local HOOK_VekMoveStart = function(mission, pawn) 
+	HostStop(mission, pawn)
 end
 
 local HOOK_PawnTracked = function(mission, pawn) --clean the host for retarget next turn
@@ -934,30 +898,20 @@ local HOOK_PawnTracked = function(mission, pawn) --clean the host for retarget n
 end
 
 local HOOK_PawnUntracked = function(mission, pawn) --clean the host for retarget next turn
-	if not mission or pawn then return end
-	HostKill(pawn)
-end
-
-local HOOK_NextTurn = function(mission) --clean the host for retarget next turn
-	if not mission then return end
-	HostStop()
+	HostKill(mission, pawn)
 end
 
 local HOOK_SkillBuild = function(mission, pawn, weaponId, p1, p2, skillEffect)
 	if not mission or not pawn then return end
 	StarfishFlee(skillEffect, "effect")
 	StarfishFlee(skillEffect, "q_effect")
-	HostHunt(pawn, weaponId, p1 , p2, skillEffect)
 end
 
 local function EVENT_onModsLoaded()
 	--modApiExt:addPawnTrackedHook(HOOK_PawnTracked)
 	modapiext:addPawnUntrackedHook(HOOK_PawnUntracked)
 	modapiext:addSkillBuildHook(HOOK_SkillBuild)
-	--modapiext:addSkillEndHook(HOOK_SkillEnd)
-	--modapiext:addPawnPositionChangedHook(HOOK_PawnPositionChanged)
-	modApi:addNextTurnHook(HOOK_NextTurn)
-	
+	modapiext:addVekMoveStartHook(HOOK_VekMoveStart)
 end
 
 modApi.events.onModsLoaded:subscribe(EVENT_onModsLoaded)
