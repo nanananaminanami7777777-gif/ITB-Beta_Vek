@@ -884,7 +884,7 @@ local function HostKill(mission, pawn)
 		end
 		if mission["BetaBlobber"..id.."HuntList"] and (mission["BetaBlobber"..id.."HuntList"] == pawn:GetId())then
 			killer:ClearQueued()
-			Board:AddAlert(Board:GetPawn(id):GetSpace():GetString(), 'ATTACK CANCEL')
+			--Board:AddAlert(Board:GetPawn(id):GetSpace():GetString(), 'ATTACK CANCEL')
 			--skillEffect:AddScript("Board:AddAlert(".. Board:GetPawn(id):GetSpace():GetString() ..", 'ATTACK CANCEL')")
 			LOG("BetaBlobber"..id.." ClearQueued because "..pawn:GetId().." is dead.")
 		end
