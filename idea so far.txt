@@ -16,18 +16,19 @@ Thank for WitheredPlate's help
 **Tumblebug**: 3/5 damage, deploy normal rock, cause explode on kill
 **Moth**:Artillery cause two shockwaves(projectile) that push unit.
 **Digger**:rock surround unit adjacent instead
-
-**Debuging**
 **Plasmodia**: set a spore on vek or mech. 
 **Blobber**: set a bomb on vek or mech. after Plasmodia.
 **Burrower**: spawn rocks on three tiles. Queues pushing each rock toward.
+**Spider**:no idea
+
 
 **Writeing code**
 
 **Had some serious technique problem i don't know how to fix yet**
 
 **No idea**
-**Spider**:no idea
+
+**Debuging**
 
 Credit:
 Metalocif 

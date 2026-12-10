@@ -1522,9 +1522,27 @@ BetaBurrowerAtk1 = Skill:new{
 
 function BetaBurrowerAtk1:GetTargetScore(p1,p2)--then slam a -100 Score for every target we don't want, and check remain target
 	local ret = 0
+	local direction = GetDirection(p2 - p1)
 	for	i = 1, 2 do
-		for j = -1, 1 do
-			local target = p2 + DIR_VECTORS[(direction + j)% 4] * i
+		local target = p2 + DIR_VECTORS[direction] * (i - 1)
+		if Board:GetTerrain(target) == TERRAIN_BUILDING then ret = ret + 5 end
+		if Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_PLAYER then
+			if Board:GetPawn(target):IsFrozen() then 
+				ret = ret - (5 * i)
+			else
+				ret = ret + (5 * i)
+			end 
+		end
+		if Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_ENEMY then
+			if Board:GetPawn(target):IsFrozen() then
+				ret = ret + (5 * i)
+			else
+				ret = ret - (5 * i)
+			end
+		end
+
+		for j = -1, 1, 2 do
+			local target = p2 + DIR_VECTORS[direction] * (i - 1) + DIR_VECTORS[(direction + j)% 4]
 			if Board:GetTerrain(target) == TERRAIN_BUILDING then ret = ret + 5 end
 			if Board:GetPawn(target) and Board:GetPawn(target):GetTeam() == TEAM_PLAYER then
 				if Board:GetPawn(target):IsFrozen() then 
@@ -1549,17 +1567,29 @@ end
 function BetaBurrowerAtk1:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
 	local direction = GetDirection(p2 - p1)
-	for j = -1, 1 do
+	
+	if not Board:IsBlocked(p2 ,PATH_PROJECTILE) and Board:GetTerrain(p2) ~= TERRAIN_WATER and not Board:IsPod(p2) then
+		local damage = SpaceDamage(p2)
+		damage.sPawn = "Wall"
+	--	damage.sSound = "/enemy/"..self.SoundId.."/attack_queued"
+		ret:AddDamage(damage)
+	end	
+	local damage = SpaceDamage(p2,self.Damage, direction)
+	damage.sSound = self.SoundBase.."attack"
+	--damage.sPawn = "Wall"		
+	ret:AddQueuedDamage(damage)
+
+	for j = -1, 1 , 2 do
 		local curr = p2 + DIR_VECTORS[(direction + j)% 4]	
-			if not Board:IsBlocked(curr,PATH_PROJECTILE) and Board:GetTerrain(curr) ~= TERRAIN_WATER and not Board:IsPod(curr) then
-				local damage = SpaceDamage(curr)
-				damage.sPawn = "Wall"
-				damage.sSound = "/enemy/"..self.SoundId.."/attack_queued"
-				ret:AddDamage(damage)
-			end	
+		if not Board:IsBlocked(curr,PATH_PROJECTILE) and Board:GetTerrain(curr) ~= TERRAIN_WATER and not Board:IsPod(curr) then
+			local damage = SpaceDamage(curr)
+			damage.sPawn = "Wall"
+	--		damage.sSound = "/enemy/"..self.SoundId.."/attack_queued"
+			ret:AddDamage(damage)
+		end	
 		local damage = SpaceDamage(curr,self.Damage, direction)
 		damage.sSound = self.SoundBase.."attack"
-		damage.sPawn = "Wall"		
+		--damage.sPawn = "Wall"		
 		ret:AddQueuedDamage(damage)
 	end	
 	return ret

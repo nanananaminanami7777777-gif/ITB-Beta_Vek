@@ -456,7 +456,7 @@ AddPawn("BetaBurrower1")
 
 BetaBurrower2 = Pawn:new{
 	Name = "Beta Burrower",
-	Health = 2,
+	Health = 4,
 	Armor = false,
 	Image = "Betaburrower",
 	ImageOffset = 1,
